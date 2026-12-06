@@ -1,42 +1,59 @@
-pub struct RegisterPair{
-    pub high: u8,
-    pub low: u8,
-}
-
-impl RegisterPair {
-
-    pub fn new(high:u8,low:u8)->Self{
-        Self { high, low }
-    }
-
-    pub fn get_high(&Self{ high,low}:&RegisterPair)->u8{
-        high
-    }
-    pub fn get_low(&Self{ high,low}:&RegisterPair)->u8{
-        low
-    }
-}
 pub struct CPU {
     A: u8,
-    pub BC: RegisterPair,
-    pub DE: RegisterPair,
-    pub HL: RegisterPair,
+    BC: u16,
+    DE: u16,
+    HL: u16,
     F: u8,
-    pub SP: RegisterPair,
-    PC: RegisterPair,
+    SP: u16,
+    PC: u16,
 }
 
 impl CPU{
 
     pub fn new() -> Self{
         Self{
-            A:0x00,
-            BC:RegisterPair { high: 0x00, low: 0x00 },
-            DE:RegisterPair { high: 0x00, low: 0x00},
-            HL:RegisterPair { high: 0x00, low: 0x00 },
-            F:0x00,
-            PC:RegisterPair { high: 0x00, low: 0x00 },
-            SP:RegisterPair { high: 0x00, low: 0x00 },
+            A:0,
+            BC:0x1232,
+            DE:0,
+            HL:0,
+            F:0,
+            PC:0,
+            SP:0,
         }
     }
+    
+    pub fn get_b(&self)->u8{
+        let reg:u16 = self.BC;
+
+        ((reg & 0xFF00)>>8) as u8
+    }
+
+    pub fn get_c(&self)->u8{
+        let reg:u16 = self.BC;
+
+        (reg & 0x00FF) as u8
+    }
+    pub fn get_d(&self)->u8{
+        let reg:u16 = self.DE;
+
+        ((reg & 0xFF00)>>8) as u8
+    }
+
+    pub fn get_e(&self)->u8{
+        let reg:u16 = self.DE;
+
+        (reg & 0x00FF) as u8
+    }
+    pub fn get_h(&self)->u8{
+        let reg:u16 = self.HL;
+
+        ((reg & 0xFF00)>>8) as u8
+    }
+
+    pub fn get_l(&self)->u8{
+        let reg:u16 = self.HL;
+
+        (reg & 0x00FF) as u8
+    }
+
 }
