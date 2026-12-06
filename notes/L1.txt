@@ -1,0 +1,24 @@
+there are 10 registers
+A - Accumilator
+B - General Purpose
+C - General Purpose
+D - General Purpose
+E - General Purpose
+F - Flag register
+H - General Purpose (Used w L as memory address reg)
+L - General Purpose (Used w H as memory address reg)
+SP - Stack Pointer
+PC - Program Counter
+
+A,B,C,D,H,L are 8 bit, SP & PC are 16 bit
+
+Pairs:
+  B + C = BC
+  D + E = DE
+  H + L = HL
+
+Game Boy has 16 bit mem address Bus, it can address 64k addresses (64 Kb Adresses)
+
+this 64Kb is allocated to different components of the system to use in different ranges (More on this later)
+
+
