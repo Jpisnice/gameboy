@@ -21,4 +21,3 @@ Game Boy has 16 bit mem address Bus, it can address 64k addresses (64 Kb Adresse
 
 this 64Kb is allocated to different components of the system to use in different ranges (More on this later)
 
-
