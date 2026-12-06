@@ -74,4 +74,54 @@ impl CPU{
         let reg:u8 = self.f;
         reg
     }
+
+    pub fn set_b(&mut self,val:u8){
+
+        //clear B,shift val by 8 places up and place in place of B
+        self.bc = ((val as u16) << 8)|(self.bc&0x00FF)
+        
+    }
+    pub fn set_c(&mut self,val:u8){
+        //clear C and place val in place of C
+        self.bc = (self.bc&0xFF00)|val as u16
+    }
+
+    pub fn set_d(&mut self,val:u8){
+
+        //clear D,shift val by 8 places up and place in place of D
+        self.de = ((val as u16) << 8)|(self.de&0x00FF)
+        
+    }
+    pub fn set_e(&mut self,val:u8){
+        //clear E and place val in place of E
+        self.de = (self.de&0xFF00)|val as u16
+    }
+
+    pub fn set_h(&mut self,val:u8){
+
+        //clear H,shift val by 8 places up and place in place of H
+        self.hl = ((val as u16) << 8)|(self.hl&0x00FF)
+        
+    }
+    
+    pub fn set_l(&mut self,val:u8){
+        //clear L and place val in place of L
+        self.hl = (self.hl&0xFF00)|val as u16
+    }
+
+    pub fn set_f(&mut self,val:u8){
+        self.f = (self.f&0x00)|val as u8
+    }
+
+    pub fn set_a(&mut self,val:u8){
+        self.a = (self.a&0x00)|val as u8
+    }
+
+    pub fn set_pc(&mut self,val:u16){
+        self.pc = (self.pc&0x0000)|val as u16
+    }
+
+    pub fn set_sp(&mut self,val:u16){
+        self.sp = (self.sp&0x0000)|val as u16
+    }
 }
