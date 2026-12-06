@@ -8,120 +8,104 @@ pub struct CPU {
     pc: u16,
 }
 
-impl CPU{
+fn high(reg: u16) -> u8 {
+    ((reg & 0xFF00) >> 8) as u8
+}
 
-    pub fn new() -> Self{
-        Self{
-            a:0x00,
-            bc:0x0000,
-            de:0x0000,
-            hl:0x0000,
-            f:0x00,
-            pc:0x0000,
-            sp:0x0000,
+fn low(reg: u16) -> u8 {
+    (reg & 0x00FF) as u8
+}
+
+impl CPU {
+    pub fn new() -> Self {
+        Self {
+            a: 0x00,
+            bc: 0x0000,
+            de: 0x0000,
+            hl: 0x0000,
+            f: 0x00,
+            pc: 0x0000,
+            sp: 0x0000,
         }
     }
 
-    pub fn get_a(&self)->u8{
-        let reg:u8 = self.a;
-        reg
-    }
-    pub fn get_b(&self)->u8{
-        let reg:u16 = self.bc;
-
-        ((reg & 0xFF00)>>8) as u8
+    pub fn get_a(&self) -> u8 {
+        self.a
     }
 
-    pub fn get_c(&self)->u8{
-        let reg:u16 = self.bc;
-
-        (reg & 0x00FF) as u8
-    }
-    pub fn get_d(&self)->u8{
-        let reg:u16 = self.de;
-
-        ((reg & 0xFF00)>>8) as u8
+    pub fn get_b(&self) -> u8 {
+        high(self.bc)
     }
 
-    pub fn get_e(&self)->u8{
-        let reg:u16 = self.de;
-
-        (reg & 0x00FF) as u8
-    }
-    pub fn get_h(&self)->u8{
-        let reg:u16 = self.hl;
-
-        ((reg & 0xFF00)>>8) as u8
+    pub fn get_c(&self) -> u8 {
+        low(self.bc)
     }
 
-    pub fn get_l(&self)->u8{
-        let reg:u16 = self.hl;
-
-        (reg & 0x00FF) as u8
+    pub fn get_d(&self) -> u8 {
+        high(self.de)
     }
 
-    pub fn get_pc(&self)->u16{
-        let reg:u16 = self.pc;
-        reg
+    pub fn get_e(&self) -> u8 {
+        low(self.de)
     }
 
-    pub fn get_sp(&self)->u16{
-        let reg:u16 = self.sp;
-        reg
+    pub fn get_h(&self) -> u8 {
+        high(self.hl)
     }
 
-    pub fn get_f(&self)->u8{
-        let reg:u8 = self.f;
-        reg
+    pub fn get_l(&self) -> u8 {
+        low(self.hl)
     }
 
-    pub fn set_b(&mut self,val:u8){
-
-        //clear B,shift val by 8 places up and place in place of B
-        self.bc = ((val as u16) << 8)|(self.bc&0x00FF)
-        
-    }
-    pub fn set_c(&mut self,val:u8){
-        //clear C and place val in place of C
-        self.bc = (self.bc&0xFF00)|val as u16
+    pub fn get_f(&self) -> u8 {
+        self.f
     }
 
-    pub fn set_d(&mut self,val:u8){
-
-        //clear D,shift val by 8 places up and place in place of D
-        self.de = ((val as u16) << 8)|(self.de&0x00FF)
-        
-    }
-    pub fn set_e(&mut self,val:u8){
-        //clear E and place val in place of E
-        self.de = (self.de&0xFF00)|val as u16
+    pub fn get_pc(&self) -> u16 {
+        self.pc
     }
 
-    pub fn set_h(&mut self,val:u8){
-
-        //clear H,shift val by 8 places up and place in place of H
-        self.hl = ((val as u16) << 8)|(self.hl&0x00FF)
-        
-    }
-    
-    pub fn set_l(&mut self,val:u8){
-        //clear L and place val in place of L
-        self.hl = (self.hl&0xFF00)|val as u16
+    pub fn get_sp(&self) -> u16 {
+        self.sp
     }
 
-    pub fn set_f(&mut self,val:u8){
-        self.f = (self.f&0x00)|val as u8
+    pub fn set_a(&mut self, val: u8) {
+        self.a = val;
     }
 
-    pub fn set_a(&mut self,val:u8){
-        self.a = (self.a&0x00)|val as u8
+    pub fn set_b(&mut self, val: u8) {
+        self.bc = ((val as u16) << 8) | low(self.bc) as u16;
     }
 
-    pub fn set_pc(&mut self,val:u16){
-        self.pc = (self.pc&0x0000)|val as u16
+    pub fn set_c(&mut self, val: u8) {
+        self.bc = ((high(self.bc) as u16) << 8) | val as u16;
     }
 
-    pub fn set_sp(&mut self,val:u16){
-        self.sp = (self.sp&0x0000)|val as u16
+    pub fn set_d(&mut self, val: u8) {
+        self.de = ((val as u16) << 8) | low(self.de) as u16;
+    }
+
+    pub fn set_e(&mut self, val: u8) {
+        self.de = ((high(self.de) as u16) << 8) | val as u16;
+    }
+
+    pub fn set_h(&mut self, val: u8) {
+        self.hl = ((val as u16) << 8) | low(self.hl) as u16;
+    }
+
+    pub fn set_l(&mut self, val: u8) {
+        self.hl = ((high(self.hl) as u16) << 8) | val as u16;
+    }
+
+    pub fn set_f(&mut self, val: u8) {
+        self.f = val;
+    }
+
+    pub fn set_pc(&mut self, val: u16) {
+        self.pc = val;
+    }
+
+    pub fn set_sp(&mut self, val: u16) {
+        self.sp = val;
     }
 }
