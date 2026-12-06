@@ -1,11 +1,11 @@
-pub struct reg{
-    x:u8,
-    y:u8
+pub struct RegisterPair{
+    high:u8,
+    low:u8
 }
 
 pub struct CPU{
-    A :reg,
-    BC : reg,
-    DE : reg,
-    HL : reg,
+    A :RegisterPair,
+    BC : RegisterPair,
+    DE : RegisterPair,
+    HL : RegisterPair,
 }
