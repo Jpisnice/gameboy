@@ -1,0 +1,11 @@
+How to retreive the values from registers (pair)
+
+ex. BC
+B u8    C u8
+High    Low
+
+to get upper 8 bits
+((BC&0xFF00)>>8) as u8
+
+BC & 0xFF00 -> masks the bottom 8 bits [0-7] (C register) of the 16 bit pair
+ >> 8       -> Shifts the upper 8 bits [8-15] to lower range so we can caste to u8

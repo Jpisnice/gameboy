@@ -1,0 +1,10 @@
+The Gameboy has a register dedicated to Flags
+F u8
+4 bits for 4 flags,and the rest 4 empty
+F
+[Z][N][H][C] [ ][ ][ ][ ]
+
+Z- result zero?
+N- Negative result?
+H - Half Carry?
+C - Full Carry
