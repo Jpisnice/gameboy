@@ -1,0 +1,23 @@
+SUB and SBC operations
+
+we need to set the N (Negative Flag) before we start the operation
+
+1. SUB
+
+    A = A - B
+
+let res = a.wrapping_sub(b);
+            let half = (a & 0x0F) < (b & 0x0F);
+            let carry = a < b;
+            let zero = res == 0;
+
+2.  SBC
+
+    A = (A - B) - C
+
+let half = ((a & 0x0F) as u16)
+                < (((b & 0x0F) as u16) + c);
+            
+            let carry = (a as u16) < ((b as u16) + c);
+        
+            let zero = res == 0;

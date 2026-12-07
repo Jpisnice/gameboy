@@ -85,14 +85,13 @@ impl CPU {
     pub fn get_flag(&self, mask: Flag) -> bool {
         self.f & (mask as u8) != 0
     }
-    pub fn set_flag(&mut self, mask: Flag){
+    pub fn set_flag(&mut self, mask: Flag) {
         self.f |= mask as u8
     }
-    pub fn clear_flag(&mut self,mask: Flag){
+    pub fn clear_flag(&mut self, mask: Flag) {
         self.f &= !(mask as u8)
     }
-    pub fn toggle_flag(&mut self,mask:Flag){
-        self.f ^= mask as u8; 
+    pub fn toggle_flag(&mut self, mask: Flag) {
+        self.f ^= mask as u8;
     }
-
 }
