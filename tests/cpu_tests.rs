@@ -11,6 +11,8 @@ fn check_get_b() {
 
 }
 
+
+
 #[test]
 fn check_get_c() {
     let mut c = CPU::new();
@@ -35,4 +37,20 @@ fn check_flags() {
   c.toggle_flag(Flag::HalfCarry);
   assert_eq!(c.get_flag(Flag::HalfCarry), false);
 
+}
+
+#[test]
+fn check_arithmetic() {
+    let mut c = CPU::new();
+
+    c.add(2 as u8);
+    assert_eq!(c.get_a(),2 as u8);
+    c.adc(12 as u8);
+    assert_eq!(c.get_a(),14 as u8);
+
+    c.sub(2 as u8);
+    assert_eq!(c.get_a(),12 as u8);
+
+    c.sbc(14 as u8);
+    assert_eq!(c.get_a(),254 as u8);
 }
