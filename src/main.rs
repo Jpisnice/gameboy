@@ -1,3 +1,8 @@
+use gameboy::models::{Flag, cpu};
+
 fn main() {
-    println!("Hello Gameboy");
+    let mut cp = cpu::CPU::new();
+
+    let k = cp.get_f(Flag::Carry);
+    println!("Hello Gameboy {:}",k);
 }

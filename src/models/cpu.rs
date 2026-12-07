@@ -1,3 +1,11 @@
+#[repr(u8)]
+pub enum Flag {
+    Carry = 0x10,
+    HalfCarry = 0x20,
+    Negative = 0x40,
+    Zero = 0x80,
+}
+
 pub struct CPU {
     a: u8,
     bc: u16,
@@ -57,10 +65,6 @@ impl CPU {
         low(self.hl)
     }
 
-    pub fn get_f(&self) -> u8 {
-        self.f
-    }
-
     pub fn get_pc(&self) -> u16 {
         self.pc
     }
@@ -97,15 +101,24 @@ impl CPU {
         self.hl = ((high(self.hl) as u16) << 8) | val as u16;
     }
 
-    pub fn set_f(&mut self, val: u8) {
-        self.f = val;
-    }
-
     pub fn set_pc(&mut self, val: u16) {
         self.pc = val;
     }
 
     pub fn set_sp(&mut self, val: u16) {
         self.sp = val;
+    }
+
+    pub fn get_flag(&self, mask: Flag) -> bool {
+        self.f & (mask as u8) != 0
+    }
+    pub fn set_flag(&mut self, mask: Flag){
+        self.f |= mask as u8
+    }
+    pub fn clear_flag(&mut self,mask: Flag){
+        self.f &= !(mask as u8)
+    }
+    pub fn toggle_flag(&mut self,mask:Flag){
+        self.f ^= mask as u8; 
     }
 }
