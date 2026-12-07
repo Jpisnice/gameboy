@@ -1,20 +1,5 @@
-#[repr(u8)]
-pub enum Flag {
-    Carry = 0x10,
-    HalfCarry = 0x20,
-    Negative = 0x40,
-    Zero = 0x80,
-}
-
-pub struct CPU {
-    a: u8,
-    bc: u16,
-    de: u16,
-    hl: u16,
-    f: u8,
-    sp: u16,
-    pc: u16,
-}
+use super::CPU;
+use super::Flag;
 
 fn high(reg: u16) -> u8 {
     ((reg & 0xFF00) >> 8) as u8
@@ -25,18 +10,6 @@ fn low(reg: u16) -> u8 {
 }
 
 impl CPU {
-    pub fn new() -> Self {
-        Self {
-            a: 0x00,
-            bc: 0x0000,
-            de: 0x0000,
-            hl: 0x0000,
-            f: 0x00,
-            pc: 0x0000,
-            sp: 0x0000,
-        }
-    }
-
     pub fn get_a(&self) -> u8 {
         self.a
     }
@@ -121,4 +94,5 @@ impl CPU {
     pub fn toggle_flag(&mut self,mask:Flag){
         self.f ^= mask as u8; 
     }
+
 }

@@ -1,4 +1,4 @@
-use gameboy::models::{CPU,Flag};
+use gameboy::models::cpu::{CPU,Flag};
 
 #[test]
 fn check_get_b() {
@@ -25,15 +25,14 @@ fn check_get_c() {
 fn check_flags() {
     let mut c = CPU::new();
 
-  assert_eq!(c.get_f(Flag::HalfCarry), false);
-  c.set_f(Flag::HalfCarry);
-  assert_eq!(c.get_f(Flag::HalfCarry), true);
-  c.clear_f(Flag::HalfCarry);
-  assert_eq!(c.get_f(Flag::HalfCarry), false);
-  c.toggle_f(Flag::HalfCarry);
-  assert_eq!(c.get_f(Flag::HalfCarry), true);
-  c.toggle_f(Flag::HalfCarry);
-  assert_eq!(c.get_f(Flag::HalfCarry), false);
-    
-    
+  assert_eq!(c.get_flag(Flag::HalfCarry), false);
+  c.set_flag(Flag::HalfCarry);
+  assert_eq!(c.get_flag(Flag::HalfCarry), true);
+  c.clear_flag(Flag::HalfCarry);
+  assert_eq!(c.get_flag(Flag::HalfCarry), false);
+  c.toggle_flag(Flag::HalfCarry);
+  assert_eq!(c.get_flag(Flag::HalfCarry), true);
+  c.toggle_flag(Flag::HalfCarry);
+  assert_eq!(c.get_flag(Flag::HalfCarry), false);
+
 }

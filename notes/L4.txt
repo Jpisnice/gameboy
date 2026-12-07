@@ -1,0 +1,11 @@
+Arithmetic operations with registers on CPU
+we need to reproduce the below operations that are supported by the CPU of the original gameboy
+
+ADD = Add 2 values
+ADC = Add with carry
+SUB = Subtraction
+SBC = Subtraction with carry
+INC = Increment by 1
+DEC = Decrement by 1
+CP  = Compare 2 Values
+
