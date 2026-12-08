@@ -1,0 +1,4 @@
+implement logical INC & DEC operations
+
+INC Increments by 1
+DEC decrements by 1
