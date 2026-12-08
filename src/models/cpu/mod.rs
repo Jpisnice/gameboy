@@ -7,6 +7,7 @@ mod registers;
 mod registers_ops;
 
 pub use flags::Flag;
+pub use arithmetic_16bit::RegisterPair;
 
 pub struct CPU {
     a: u8,

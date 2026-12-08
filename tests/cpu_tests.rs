@@ -1,4 +1,4 @@
-use gameboy::models::cpu::{CPU, Flag};
+use gameboy::models::cpu::{CPU, Flag,RegisterPair};
 
 // --------------------------------------------------
 // Register tests
@@ -257,4 +257,219 @@ fn check_add_hl_full_carry() {
     assert!(!cpu.get_flag(Flag::Negative));
     assert!(cpu.get_flag(Flag::HalfCarry));
     assert!(cpu.get_flag(Flag::Carry));
+}
+
+fn set_all_flags(cpu: &mut CPU) {
+    cpu.set_flag(Flag::Zero);
+    cpu.set_flag(Flag::Negative);
+    cpu.set_flag(Flag::HalfCarry);
+    cpu.set_flag(Flag::Carry);
+}
+
+fn assert_all_flags_set(cpu: &CPU) {
+    assert!(cpu.get_flag(Flag::Zero));
+    assert!(cpu.get_flag(Flag::Negative));
+    assert!(cpu.get_flag(Flag::HalfCarry));
+    assert!(cpu.get_flag(Flag::Carry));
+}
+
+// --------------------------------------------------
+// ADD HL, rr
+// --------------------------------------------------
+
+#[test]
+fn test_add_hl_normal() {
+    let mut cpu = CPU::new();
+
+    cpu.set_h(0x12);
+    cpu.set_l(0x34);
+
+    cpu.add_hl(0x0001);
+
+    assert_eq!(cpu.get_h(), 0x12);
+    assert_eq!(cpu.get_l(), 0x35);
+}
+
+#[test]
+fn test_add_hl_half_carry() {
+    let mut cpu = CPU::new();
+
+    cpu.set_h(0x0F);
+    cpu.set_l(0xFF);
+
+    cpu.add_hl(0x0001);
+
+    assert_eq!(cpu.get_h(), 0x10);
+    assert_eq!(cpu.get_l(), 0x00);
+
+    assert!(cpu.get_flag(Flag::HalfCarry));
+    assert!(!cpu.get_flag(Flag::Carry));
+}
+
+#[test]
+fn test_add_hl_full_carry() {
+    let mut cpu = CPU::new();
+
+    cpu.set_h(0xFF);
+    cpu.set_l(0xFF);
+
+    // ADD HL, BC equivalent
+    cpu.add_hl(0x0001);
+
+    assert_eq!(cpu.get_h(), 0x00);
+    assert_eq!(cpu.get_l(), 0x00);
+
+    assert!(cpu.get_flag(Flag::Carry));
+    assert!(cpu.get_flag(Flag::HalfCarry));
+}
+
+#[test]
+fn test_add_hl_preserves_zero_flag() {
+    let mut cpu = CPU::new();
+
+    cpu.set_h(0x00);
+    cpu.set_l(0x01);
+
+    cpu.set_flag(Flag::Zero);
+
+    cpu.add_hl(0x0001);
+
+    assert!(cpu.get_flag(Flag::Zero));
+    assert!(!cpu.get_flag(Flag::Negative));
+}
+
+// --------------------------------------------------
+// INC rr
+// --------------------------------------------------
+
+#[test]
+fn test_inc_bc() {
+    let mut cpu = CPU::new();
+
+    cpu.set_b(0x12);
+    cpu.set_c(0xFF);
+
+    cpu.inc_rr(RegisterPair::BC);
+
+    assert_eq!(cpu.get_b(), 0x13);
+    assert_eq!(cpu.get_c(), 0x00);
+}
+
+#[test]
+fn test_inc_de_overflow() {
+    let mut cpu = CPU::new();
+
+    cpu.set_d(0xFF);
+    cpu.set_e(0xFF);
+
+    cpu.inc_rr(RegisterPair::DE);
+
+    assert_eq!(cpu.get_d(), 0x00);
+    assert_eq!(cpu.get_e(), 0x00);
+}
+
+#[test]
+fn test_inc_hl() {
+    let mut cpu = CPU::new();
+
+    cpu.set_h(0x00);
+    cpu.set_l(0x00);
+
+    cpu.inc_rr(RegisterPair::HL);
+
+    assert_eq!(cpu.get_h(), 0x00);
+    assert_eq!(cpu.get_l(), 0x01);
+}
+
+#[test]
+fn test_inc_sp_overflow() {
+    let mut cpu = CPU::new();
+
+    cpu.set_sp(0xFFFF);
+
+    cpu.inc_rr(RegisterPair::SP);
+
+    assert_eq!(cpu.get_sp(), 0x0000);
+}
+
+#[test]
+fn test_inc_preserves_all_flags() {
+    let mut cpu = CPU::new();
+
+    cpu.set_b(0x12);
+    cpu.set_c(0x34);
+
+    set_all_flags(&mut cpu);
+
+    cpu.inc_rr(RegisterPair::BC);
+
+    assert_all_flags_set(&cpu);
+}
+
+// --------------------------------------------------
+// DEC rr
+// --------------------------------------------------
+
+#[test]
+fn test_dec_bc() {
+    let mut cpu = CPU::new();
+
+    cpu.set_b(0x12);
+    cpu.set_c(0x00);
+
+    cpu.dec_rr(RegisterPair::BC);
+
+    assert_eq!(cpu.get_b(), 0x11);
+    assert_eq!(cpu.get_c(), 0xFF);
+}
+
+#[test]
+fn test_dec_de() {
+    let mut cpu = CPU::new();
+
+    cpu.set_d(0x12);
+    cpu.set_e(0x34);
+
+    cpu.dec_rr(RegisterPair::DE);
+
+    assert_eq!(cpu.get_d(), 0x12);
+    assert_eq!(cpu.get_e(), 0x33);
+}
+
+#[test]
+fn test_dec_hl_underflow() {
+    let mut cpu = CPU::new();
+
+    cpu.set_h(0x00);
+    cpu.set_l(0x00);
+
+    cpu.dec_rr(RegisterPair::HL);
+
+    assert_eq!(cpu.get_h(), 0xFF);
+    assert_eq!(cpu.get_l(), 0xFF);
+}
+
+#[test]
+fn test_dec_sp() {
+    let mut cpu = CPU::new();
+
+    cpu.set_sp(0x0000);
+
+    cpu.dec_rr(RegisterPair::SP);
+
+    assert_eq!(cpu.get_sp(), 0xFFFF);
+}
+
+#[test]
+fn test_dec_preserves_all_flags() {
+    let mut cpu = CPU::new();
+
+    cpu.set_b(0x12);
+    cpu.set_c(0x34);
+
+    set_all_flags(&mut cpu);
+
+    cpu.dec_rr(RegisterPair::BC);
+
+    assert_all_flags_set(&cpu);
 }
