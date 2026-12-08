@@ -157,51 +157,48 @@ impl CPU {
         // Store result.
         self.set_a(res);
     }
-    pub fn inc(&mut self, val:u8)->u8{
-
+    pub fn inc(&mut self, val: u8) -> u8 {
         let res = val.wrapping_add(1 as u8);
 
         let zero = res == 0x00;
-        let half = (val&0x0F) == 0x0F;
+        let half = (val & 0x0F) == 0x0F;
 
-        self.clear_flag(Flag::Negative);// addition opration
-        
+        self.clear_flag(Flag::Negative); // addition opration
+
         if zero {
             self.set_flag(Flag::Zero);
-        }else{
+        } else {
             self.clear_flag(Flag::Zero);
         }
 
         if half {
             self.set_flag(Flag::HalfCarry);
-        }else{
+        } else {
             self.clear_flag(Flag::HalfCarry);
         }
-        
 
         res
     }
-    
-    pub fn dec(&mut self,val:u8)->u8{
+
+    pub fn dec(&mut self, val: u8) -> u8 {
         let res = val.wrapping_sub(1 as u8);
 
         let zero = res == 0x00;
-        let half = (val&0x0F) == 0x00;
+        let half = (val & 0x0F) == 0x00;
 
-        self.set_flag(Flag::Negative);// subtraction opration
-        
+        self.set_flag(Flag::Negative); // subtraction opration
+
         if zero {
             self.set_flag(Flag::Zero);
-        }else{
+        } else {
             self.clear_flag(Flag::Zero);
         }
 
         if half {
             self.set_flag(Flag::HalfCarry);
-        }else{
+        } else {
             self.clear_flag(Flag::HalfCarry);
         }
-        
 
         res
     }

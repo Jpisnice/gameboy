@@ -60,13 +60,13 @@ impl CPU {
         let carry = a < b;
 
         self.set_flag(Flag::Negative);
-         
-        if zero{
+
+        if zero {
             self.set_flag(Flag::Zero);
         } else {
             self.clear_flag(Flag::Zero);
         }
-        
+
         if half {
             self.set_flag(Flag::HalfCarry);
         } else {

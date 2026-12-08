@@ -1,2 +1,22 @@
 Gameboy also supports 16 bit operations
 These instructions operate on register pairs such as BC, DE, HL and SP.
+
+ADD & SUB on 16 bit function similarly but carry checking logic is different where,
+Half carry logic need to be checked at 12th bit and full carry at 15th bit.
+
+same as always the flags clearing and setting stays the same
+
+apart from these 2,we also have INC and DEC that we can do for BC,DE,HL & SP pairs.
+
+as per the implementation in arithmetic_16bit,we match the incoming increment/decrement operation based on what pair we are increment,combine the 2 seperate registers incase of BC,DE,HL and add/sub 1. then seperate the result into upper and lower 8 bits and store into B,C independently
+
+for example:
+                RegisterPair::BC => {
+                h = self.get_b();
+                l = self.get_c();
+
+                res = (((h as u16) << 8) | (l as u16)).wrapping_sub(1);
+
+                self.set_b(((res & 0xFF00) >> 8) as u8);
+                self.set_c((res & 0x00FF) as u8);
+            }
