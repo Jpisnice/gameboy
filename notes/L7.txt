@@ -1,0 +1,2 @@
+Gameboy also supports 16 bit operations
+These instructions operate on register pairs such as BC, DE, HL and SP.

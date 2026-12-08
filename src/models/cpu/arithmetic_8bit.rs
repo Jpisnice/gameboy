@@ -157,7 +157,6 @@ impl CPU {
         // Store result.
         self.set_a(res);
     }
-
     pub fn inc(&mut self, val:u8)->u8{
 
         let res = val.wrapping_add(1 as u8);

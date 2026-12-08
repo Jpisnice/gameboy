@@ -1,4 +1,5 @@
-mod arithmetic;
+mod arithmetic_8bit;
+mod arithmetic_16bit;
 mod flags;
 mod instructions;
 mod logical;
