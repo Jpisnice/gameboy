@@ -113,6 +113,7 @@ impl CPU {
 
                 self.set_h(((res & 0xFF00) >> 8) as u8);
                 self.set_l((res & 0x00FF) as u8);
+                
             }
             RegisterPair::SP => {
                 self.set_sp(self.get_sp().wrapping_sub(1));
@@ -145,6 +146,36 @@ impl CPU {
         }
 
         self.set_sp(res);
+        
+    }
+
+    pub fn ld_hl_sp_e8(&mut self,e8:u8){
+        let signed = e8 as i8;
+        let signed_16 = signed as i16;
+        let sp = self.get_sp();
+        let res = (sp as i16).wrapping_add(signed_16) as u16;
+
+        let half = ((sp & 0x0F) + ((e8 as u16) & 0x0F)) > 0x0F;
+        let carry = ((sp & 0xFF) + (e8 as u16)) > 0xFF;
+        
+        self.clear_flag(Flag::Zero);
+        self.clear_flag(Flag::Negative);
+
+        if half{
+            self.set_flag(Flag::HalfCarry);
+        }else{
+            self.clear_flag(Flag::HalfCarry);
+        }
+
+        if carry{
+            self.set_flag(Flag::Carry);
+        }else{
+            self.clear_flag(Flag::Carry);
+        }
+
+        self.set_h(((res&0xFF00) >> 8)as u8);
+
+        self.set_l((res&0x00FF) as u8);
         
     }
 }
