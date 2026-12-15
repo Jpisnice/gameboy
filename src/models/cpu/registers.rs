@@ -1,6 +1,13 @@
 use super::CPU;
 use super::Flag;
 
+pub enum RegisterPair {
+    BC,
+    DE,
+    HL,
+    SP,
+}
+
 fn high(reg: u16) -> u8 {
     ((reg & 0xFF00) >> 8) as u8
 }
