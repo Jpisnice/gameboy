@@ -473,3 +473,64 @@ fn test_dec_preserves_all_flags() {
 
     assert_all_flags_set(&cpu);
 }
+
+#[test]
+fn test_ld_sp_hl() {
+    let mut cpu = CPU::new();
+
+    cpu.set_h(0x12);
+    cpu.set_l(0x34);
+    let val:u16 = ((cpu.get_h() as u16)<<8)|(cpu.get_l() as u16); 
+
+    cpu.ld_sp_hl();
+
+    assert_eq!(cpu.get_sp(),val);
+}
+
+#[test]
+fn check_ld_sp_hl() {
+    let mut c = CPU::new();
+
+    c.set_h(0x12);
+    c.set_l(0x34);
+
+    c.ld_sp_hl();
+
+    assert_eq!(c.get_sp(), 0x1234);
+
+    // HL should remain unchanged
+    assert_eq!(c.get_h(), 0x12);
+    assert_eq!(c.get_l(), 0x34);
+}
+
+#[test]
+fn check_ld_sp_hl_max_value() {
+    let mut c = CPU::new();
+
+    c.set_h(0xFF);
+    c.set_l(0xFF);
+
+    c.ld_sp_hl();
+
+    assert_eq!(c.get_sp(), 0xFFFF);
+}
+
+#[test]
+fn check_ld_bc_d16() {
+    let mut c = CPU::new();
+
+    c.ld_rr_d16(RegisterPair::BC, 0x1234);
+
+    assert_eq!(c.get_b(), 0x12);
+    assert_eq!(c.get_c(), 0x34);
+}
+
+#[test]
+fn check_ld_hl_d16() {
+    let mut c = CPU::new();
+
+    c.ld_rr_d16(RegisterPair::HL, 0xFFFF);
+
+    assert_eq!(c.get_h(), 0xFF);
+    assert_eq!(c.get_l(), 0xFF);
+}

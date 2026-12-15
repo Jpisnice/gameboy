@@ -1,11 +1,4 @@
-use crate::models::cpu::{CPU, Flag};
-
-pub enum RegisterPair {
-    BC,
-    DE,
-    HL,
-    SP,
-}
+use crate::models::cpu::{CPU, Flag,RegisterPair};
 
 impl CPU {
     /// 16 bit addition to HL register,that adds a 16bit value 
@@ -36,13 +29,13 @@ impl CPU {
     }
 
     /// 16 bit increment for register pairs BC,DE,HL & SP
-    pub fn inc_rr(&mut self, rp: RegisterPair) {
+    pub fn inc_rr(&mut self, rr: RegisterPair) {
         let h: u8;
         let l: u8;
 
         let res: u16;
 
-        match rp {
+        match rr {
             RegisterPair::BC => {
                 h = self.get_b();
                 l = self.get_c();
@@ -78,13 +71,13 @@ impl CPU {
         }
     }
 
-    pub fn dec_rr(&mut self, rp: RegisterPair) {
+    pub fn dec_rr(&mut self, rr: RegisterPair) {
         let h: u8;
         let l: u8;
 
         let res: u16;
 
-        match rp {
+        match rr {
             RegisterPair::BC => {
                 h = self.get_b();
                 l = self.get_c();
@@ -177,5 +170,47 @@ impl CPU {
 
         self.set_l((res&0x00FF) as u8);
         
+    }
+
+    pub fn ld_sp_hl(&mut self){
+
+     let h:u8 =  self.get_h();
+     let l:u8 = self.get_l();
+
+     let val:u16 = ((h as u16)<<8)|(l as u16); 
+     self.set_sp(val);
+     
+    }
+
+    pub fn ld_rr_d16(&mut self,rr:RegisterPair,val:u16){
+
+        //break down the val into high and low
+        let h:u8 = ((val & 0xFF00 )>>8) as u8;
+        let l:u8 = (val & 0x00FF) as u8;
+        
+        match rr {
+                RegisterPair::BC => {
+
+                self.set_b(h);
+                self.set_c(l);
+            }
+            RegisterPair::DE => {
+
+                self.set_d(h);
+                self.set_e(l);
+            }
+            RegisterPair::HL => {
+                self.set_h(h);
+                self.set_l(l);
+                
+            }
+            RegisterPair::SP => {
+                self.set_sp(val); //directly pass the orignical 16 bit val
+            }
+        }
+    }
+
+    pub fn ld_a16_sp(){
+        let k:u16 = 0x039;
     }
 }
