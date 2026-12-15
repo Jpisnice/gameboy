@@ -2,6 +2,7 @@ mod arithmetic_16bit;
 mod arithmetic_8bit;
 mod flags;
 mod instructions;
+mod load_16bit;
 mod logical;
 mod registers;
 mod registers_ops;

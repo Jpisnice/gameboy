@@ -6,6 +6,7 @@ pub enum RegisterPair {
     DE,
     HL,
     SP,
+    AF,
 }
 
 fn high(reg: u16) -> u8 {
@@ -17,6 +18,10 @@ fn low(reg: u16) -> u8 {
 }
 
 impl CPU {
+    pub fn get_f(&self) -> u8 {
+        self.f
+    }
+
     pub fn get_a(&self) -> u8 {
         self.a
     }
@@ -64,6 +69,11 @@ impl CPU {
     pub fn set_c(&mut self, val: u8) {
         self.bc = ((high(self.bc) as u16) << 8) | val as u16;
     }
+
+    pub fn set_f(&mut self, val: u8) {
+        self.f = val;
+    }
+
 
     pub fn set_d(&mut self, val: u8) {
         self.de = ((val as u16) << 8) | low(self.de) as u16;

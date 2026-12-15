@@ -1,4 +1,5 @@
-use gameboy::models::cpu::{CPU, Flag,RegisterPair};
+use gameboy::models::cpu::{CPU, Flag, RegisterPair};
+use gameboy::models::memory::MemoryBus;
 
 // --------------------------------------------------
 // Register tests
@@ -480,11 +481,11 @@ fn test_ld_sp_hl() {
 
     cpu.set_h(0x12);
     cpu.set_l(0x34);
-    let val:u16 = ((cpu.get_h() as u16)<<8)|(cpu.get_l() as u16); 
+    let val: u16 = ((cpu.get_h() as u16) << 8) | (cpu.get_l() as u16);
 
     cpu.ld_sp_hl();
 
-    assert_eq!(cpu.get_sp(),val);
+    assert_eq!(cpu.get_sp(), val);
 }
 
 #[test]
@@ -534,3 +535,122 @@ fn check_ld_hl_d16() {
     assert_eq!(c.get_h(), 0xFF);
     assert_eq!(c.get_l(), 0xFF);
 }
+
+#[test]
+fn check_ld_a16_sp() {
+    let mut c = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    c.set_sp(0x1234);
+
+    c.ld_a16_sp(&mut mem, 0xC000);
+
+    assert_eq!(mem.read_byte(0xC000), 0x34);
+    assert_eq!(mem.read_byte(0xC001), 0x12);
+}
+
+#[test]
+fn check_ld_a16_sp_wrapping() {
+    let mut c = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    c.set_sp(0xABCD);
+
+    c.ld_a16_sp(&mut mem, 0xFFFF);
+
+    assert_eq!(mem.read_byte(0xFFFF), 0xCD);
+    assert_eq!(mem.read_byte(0x0000), 0xAB);
+}
+
+#[test]
+fn check_ld_a16_sp_preserves_sp() {
+    let mut c = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    c.set_sp(0x5678);
+
+    c.ld_a16_sp(&mut mem, 0xC000);
+
+    assert_eq!(c.get_sp(), 0x5678);
+}
+
+#[test]
+fn check_push_bc() {
+    let mut c = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    c.set_b(0x12);
+    c.set_c(0x34);
+    c.set_sp(0xC100);
+
+    c.push_rr(&mut mem, RegisterPair::BC);
+
+    assert_eq!(mem.read_byte(0xC0FF), 0x12);
+    assert_eq!(mem.read_byte(0xC0FE), 0x34);
+    assert_eq!(c.get_sp(), 0xC0FE);
+}
+
+#[test]
+fn check_push_af() {
+    let mut c = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    c.set_a(0xAB);
+    c.set_f(0xF0);
+    c.set_sp(0xC100);
+
+    c.push_rr(&mut mem, RegisterPair::AF);
+
+    assert_eq!(mem.read_byte(0xC0FF), 0xAB);
+    assert_eq!(mem.read_byte(0xC0FE), 0xF0);
+    assert_eq!(c.get_sp(), 0xC0FE);
+}
+
+#[test]
+fn check_push_af_masks_flags() {
+    let mut c = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    c.set_a(0xAB);
+    c.set_f(0xFF);
+    c.set_sp(0xC100);
+
+    c.push_rr(&mut mem, RegisterPair::AF);
+
+    assert_eq!(mem.read_byte(0xC0FE), 0xF0);
+}
+
+#[test]
+fn test_pop_de() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_sp(0xFFFC);
+
+    mem.write_byte(0xFFFC, 0xCD);
+    mem.write_byte(0xFFFD, 0xAB);
+
+    cpu.pop_rr(&mut mem, RegisterPair::DE);
+
+    assert_eq!(cpu.get_d(), 0xAB);
+    assert_eq!(cpu.get_e(), 0xCD);
+    assert_eq!(cpu.get_sp(), 0xFFFE);
+}
+
+#[test]
+fn test_pop_af_masks_lower_nibble() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_sp(0xFFFC);
+
+    mem.write_byte(0xFFFC, 0xAB); // F
+    mem.write_byte(0xFFFD, 0x12); // A
+
+    cpu.pop_rr(&mut mem, RegisterPair::AF);
+
+    assert_eq!(cpu.get_a(), 0x12);
+    assert_eq!(cpu.get_f(), 0xA0);
+    assert_eq!(cpu.get_sp(), 0xFFFE);
+}
+

@@ -1,4 +1,4 @@
-use crate::models::memory::{MemoryBus};
+use crate::models::memory::MemoryBus;
 impl MemoryBus {
     ///
     /// Read from memeory address
