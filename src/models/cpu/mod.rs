@@ -4,10 +4,11 @@ mod flags;
 mod instructions;
 mod load_16bit;
 mod logical;
+mod reg2reg;
 mod registers;
-mod registers_ops;
 
 pub use flags::Flag;
+pub use registers::Register;
 pub use registers::RegisterPair;
 
 pub struct CPU {

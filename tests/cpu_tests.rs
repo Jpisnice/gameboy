@@ -1,4 +1,4 @@
-use gameboy::models::cpu::{CPU, Flag, RegisterPair};
+use gameboy::models::cpu::{CPU, Flag, RegisterPair,Register};
 use gameboy::models::memory::MemoryBus;
 
 // --------------------------------------------------
@@ -654,3 +654,346 @@ fn test_pop_af_masks_lower_nibble() {
     assert_eq!(cpu.get_sp(), 0xFFFE);
 }
 
+#[test]
+fn test_ld_b_c() {
+    let mut cpu = CPU::new();
+
+    cpu.set_c(0x42);
+    cpu.ld_r_r(Register::C, Register::B);
+
+    assert_eq!(cpu.get_b(), 0x42);
+    assert_eq!(cpu.get_c(), 0x42);
+}
+
+#[test]
+fn test_ld_a_d() {
+    let mut cpu = CPU::new();
+
+    cpu.set_d(0xFF);
+    cpu.ld_r_r(Register::D, Register::A);
+
+    assert_eq!(cpu.get_a(), 0xFF);
+}
+
+#[test]
+fn test_ld_h_l() {
+    let mut cpu = CPU::new();
+
+    cpu.set_l(0x00);
+    cpu.ld_r_r(Register::L, Register::H);
+
+    assert_eq!(cpu.get_h(), 0x00);
+}
+
+#[test]
+fn test_ld_c_a() {
+    let mut cpu = CPU::new();
+
+    cpu.set_a(0xAB);
+    cpu.ld_r_r(Register::A, Register::C);
+
+    assert_eq!(cpu.get_c(), 0xAB);
+}
+
+#[test]
+fn test_ld_r_r_self_copy() {
+    let mut cpu = CPU::new();
+
+    cpu.set_a(0x55);
+    cpu.ld_r_r(Register::A, Register::A);
+
+    assert_eq!(cpu.get_a(), 0x55);
+}
+
+#[test]
+fn test_ld_r_r_flags_unchanged() {
+    let mut cpu = CPU::new();
+
+    cpu.set_flag(Flag::Zero);
+    cpu.set_flag(Flag::Negative);
+    cpu.set_flag(Flag::HalfCarry);
+    cpu.set_flag(Flag::Carry);
+
+    let flags_before = cpu.get_f();
+
+    cpu.set_b(0x00);
+    cpu.ld_r_r(Register::B, Register::A);
+
+    assert_eq!(cpu.get_a(), 0x00);
+    assert_eq!(cpu.get_f(), flags_before);
+}
+
+#[test]
+fn test_ld_r_r_flags_remain_clear() {
+    let mut cpu = CPU::new();
+
+    cpu.set_f(0x00);
+    cpu.set_a(0x00);
+
+    cpu.ld_r_r(Register::A, Register::B);
+
+    assert_eq!(cpu.get_b(), 0x00);
+    assert_eq!(cpu.get_f(), 0x00);
+}
+
+#[test]
+fn test_ld_hl_d8() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+
+    cpu.ld_hl_d8(&mut mem, 0x42);
+
+    assert_eq!(mem.read_byte(0xC000), 0x42);
+}
+
+#[test]
+fn test_ld_hl_d8_zero() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC1);
+    cpu.set_l(0x00);
+
+    cpu.ld_hl_d8(&mut mem, 0x00);
+
+    assert_eq!(mem.read_byte(0xC100), 0x00);
+}
+
+#[test]
+fn test_ld_hl_d8_max_value() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC2);
+    cpu.set_l(0x00);
+
+    cpu.ld_hl_d8(&mut mem, 0xFF);
+
+    assert_eq!(mem.read_byte(0xC200), 0xFF);
+}
+
+#[test]
+fn test_ld_hl_d8_does_not_modify_hl() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x10);
+
+    cpu.ld_hl_d8(&mut mem, 0x42);
+
+    assert_eq!(cpu.get_h(), 0xC0);
+    assert_eq!(cpu.get_l(), 0x10);
+}
+
+#[test]
+fn test_ld_hl_d8_flags_unchanged() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_flag(Flag::Zero);
+    cpu.set_flag(Flag::Negative);
+    cpu.set_flag(Flag::HalfCarry);
+    cpu.set_flag(Flag::Carry);
+
+    let flags_before = cpu.get_f();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+
+    cpu.ld_hl_d8(&mut mem, 0x42);
+
+    assert_eq!(cpu.get_f(), flags_before);
+}
+
+#[test]
+fn test_ld_a_hl() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+
+    mem.write_byte(0xC000, 0x42);
+
+    cpu.ld_r_hl(Register::A, &mem);
+
+    assert_eq!(cpu.get_a(), 0x42);
+}
+
+#[test]
+fn test_ld_b_hl() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC1);
+    cpu.set_l(0x00);
+
+    mem.write_byte(0xC100, 0xFF);
+
+    cpu.ld_r_hl(Register::B, &mem);
+
+    assert_eq!(cpu.get_b(), 0xFF);
+}
+
+#[test]
+fn test_ld_c_hl_zero() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC2);
+    cpu.set_l(0x00);
+
+    mem.write_byte(0xC200, 0x00);
+
+    cpu.ld_r_hl(Register::C, &mem);
+
+    assert_eq!(cpu.get_c(), 0x00);
+}
+
+#[test]
+fn test_ld_h_hl() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+
+    mem.write_byte(0xC000, 0x42);
+
+    cpu.ld_r_hl(Register::H, &mem);
+
+    assert_eq!(cpu.get_h(), 0x42);
+    assert_eq!(cpu.get_l(), 0x00);
+}
+
+#[test]
+fn test_ld_l_hl() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+
+    mem.write_byte(0xC000, 0x42);
+
+    cpu.ld_r_hl(Register::L, &mem);
+
+    assert_eq!(cpu.get_h(), 0xC0);
+    assert_eq!(cpu.get_l(), 0x42);
+}
+
+#[test]
+fn test_ld_r_hl_flags_unchanged() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+
+    cpu.set_flag(Flag::Zero);
+    cpu.set_flag(Flag::Carry);
+
+    let flags_before = cpu.get_f();
+
+    mem.write_byte(0xC000, 0x42);
+
+    cpu.ld_r_hl(Register::A, &mem);
+
+    assert_eq!(cpu.get_f(), flags_before);
+}
+
+#[test]
+fn test_ld_hl_b() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+    cpu.set_b(0x42);
+
+    cpu.ld_hl_r(&mut mem, Register::B);
+
+    assert_eq!(mem.read_byte(0xC000), 0x42);
+}
+
+#[test]
+fn test_ld_hl_a() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC1);
+    cpu.set_l(0x00);
+    cpu.set_a(0xFF);
+
+    cpu.ld_hl_r(&mut mem, Register::A);
+
+    assert_eq!(mem.read_byte(0xC100), 0xFF);
+}
+
+#[test]
+fn test_ld_hl_zero() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC2);
+    cpu.set_l(0x00);
+    cpu.set_c(0x00);
+
+    cpu.ld_hl_r(&mut mem, Register::C);
+
+    assert_eq!(mem.read_byte(0xC200), 0x00);
+}
+
+#[test]
+fn test_ld_hl_r_does_not_modify_register() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+    cpu.set_b(0x42);
+
+    cpu.ld_hl_r(&mut mem, Register::B);
+
+    assert_eq!(cpu.get_b(), 0x42);
+}
+
+#[test]
+fn test_ld_hl_r_does_not_modify_hl() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x10);
+    cpu.set_b(0x42);
+
+    cpu.ld_hl_r(&mut mem, Register::B);
+
+    assert_eq!(cpu.get_h(), 0xC0);
+    assert_eq!(cpu.get_l(), 0x10);
+}
+
+#[test]
+fn test_ld_hl_r_flags_unchanged() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_flag(Flag::Zero);
+    cpu.set_flag(Flag::Negative);
+    cpu.set_flag(Flag::HalfCarry);
+    cpu.set_flag(Flag::Carry);
+
+    let flags_before = cpu.get_f();
+
+    cpu.set_h(0xC0);
+    cpu.set_l(0x00);
+    cpu.set_b(0x42);
+
+    cpu.ld_hl_r(&mut mem, Register::B);
+
+    assert_eq!(cpu.get_f(), flags_before);
+}

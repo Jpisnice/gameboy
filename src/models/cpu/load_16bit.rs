@@ -109,10 +109,10 @@ impl CPU {
         mem.write_byte(self.get_sp(), l);
     }
 
-    pub fn pop_rr(&mut self, mem: & MemoryBus, rr: RegisterPair) {
+    pub fn pop_rr(&mut self, mem: &MemoryBus, rr: RegisterPair) {
         let l = mem.read_byte(self.get_sp());
         self.set_sp(self.get_sp().wrapping_add(1));
-        
+
         let h = mem.read_byte(self.get_sp());
         self.set_sp(self.get_sp().wrapping_add(1));
 
@@ -131,12 +131,11 @@ impl CPU {
             }
             RegisterPair::AF => {
                 self.set_a(h);
-                self.set_f(l&0xF0);
+                self.set_f(l & 0xF0);
             }
             _ => {
                 panic!("Unsupported Flag Pair passed")
             }
         }
-
     }
 }
