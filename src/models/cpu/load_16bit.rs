@@ -138,4 +138,27 @@ impl CPU {
             }
         }
     }
+
+    pub fn push_u16(&mut self, mem: &mut MemoryBus, value: u16) {
+        // Push any 16-bit value onto the stack
+        let h = ((value & 0xFF00) >> 8) as u8;
+        let l = (value & 0x00FF) as u8;
+        self.set_sp(self.get_sp().wrapping_sub(1));
+        mem.write_byte(self.get_sp(), h);
+
+        self.set_sp(self.get_sp().wrapping_sub(1));
+        mem.write_byte(self.get_sp(), l);
+    }
+
+    pub fn pop_u16(&mut self, mem: &MemoryBus) -> u16 {
+        
+        let l = mem.read_byte(self.get_sp());
+        self.set_sp(self.get_sp().wrapping_add(1));
+
+        let h = mem.read_byte(self.get_sp());
+        self.set_sp(self.get_sp().wrapping_add(1));
+
+        let hl = ((h as u16)<<8)|l as u16;
+        hl
+    }
 }

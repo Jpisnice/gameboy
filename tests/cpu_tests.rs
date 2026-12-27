@@ -1192,3 +1192,45 @@ fn check_jp_hl() {
 
     assert_eq!(cpu.get_pc(), 0x4050);
 }
+
+#[test]
+fn check_push_pop_u16() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_sp(0xFFFE);
+
+    let value = 0x1503;
+
+    cpu.push_u16(&mut mem, value);
+
+    assert_eq!(cpu.get_sp(), 0xFFFC);
+    assert_eq!(mem.read_byte(0xFFFC), 0x03);
+    assert_eq!(mem.read_byte(0xFFFD), 0x15);
+
+    let result = cpu.pop_u16(&mem);
+
+    assert_eq!(result, value);
+    assert_eq!(cpu.get_sp(), 0xFFFE);
+}
+
+#[test]
+fn check_call_ret() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_pc(0x1503);
+    cpu.set_sp(0xFFFE);
+
+    // Call subroutine
+    cpu.call_a16(&mut mem, 0x4000);
+
+    assert_eq!(cpu.get_pc(), 0x4000);
+    assert_eq!(cpu.get_sp(), 0xFFFC);
+
+    // Return from subroutine
+    cpu.ret(&mem);
+
+    assert_eq!(cpu.get_pc(), 0x1503);
+    assert_eq!(cpu.get_sp(), 0xFFFE);
+}
