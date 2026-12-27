@@ -1111,3 +1111,84 @@ fn check_jp_a16() {
 
     assert_eq!(cpu.get_pc(), 0x4000);
 }
+
+#[test]
+fn check_jp_nz_a16() {
+    let mut cpu = CPU::new();
+
+    // Z = 0: Jump
+    cpu.clear_flag(Flag::Zero);
+    cpu.set_pc(0x1500);
+    cpu.jp_nz_a16(0x4000);
+    assert_eq!(cpu.get_pc(), 0x4000);
+
+    // Z = 1: No jump
+    cpu.set_flag(Flag::Zero);
+    cpu.set_pc(0x1500);
+    cpu.jp_nz_a16(0x4000);
+    assert_eq!(cpu.get_pc(), 0x1500);
+}
+
+#[test]
+fn check_jp_z_a16() {
+    let mut cpu = CPU::new();
+
+    // Z = 1: Jump
+    cpu.set_flag(Flag::Zero);
+    cpu.set_pc(0x1500);
+    cpu.jp_z_a16(0x4000);
+    assert_eq!(cpu.get_pc(), 0x4000);
+
+    // Z = 0: No jump
+    cpu.clear_flag(Flag::Zero);
+    cpu.set_pc(0x1500);
+    cpu.jp_z_a16(0x4000);
+    assert_eq!(cpu.get_pc(), 0x1500);
+}
+
+#[test]
+fn check_jp_nc_a16() {
+    let mut cpu = CPU::new();
+
+    // C = 0: Jump
+    cpu.clear_flag(Flag::Carry);
+    cpu.set_pc(0x1500);
+    cpu.jp_nc_a16(0x4000);
+    assert_eq!(cpu.get_pc(), 0x4000);
+
+    // C = 1: No jump
+    cpu.set_flag(Flag::Carry);
+    cpu.set_pc(0x1500);
+    cpu.jp_nc_a16(0x4000);
+    assert_eq!(cpu.get_pc(), 0x1500);
+}
+
+#[test]
+fn check_jp_c_a16() {
+    let mut cpu = CPU::new();
+
+    // C = 1: Jump
+    cpu.set_flag(Flag::Carry);
+    cpu.set_pc(0x1500);
+    cpu.jp_c_a16(0x4000);
+    assert_eq!(cpu.get_pc(), 0x4000);
+
+    // C = 0: No jump
+    cpu.clear_flag(Flag::Carry);
+    cpu.set_pc(0x1500);
+    cpu.jp_c_a16(0x4000);
+    assert_eq!(cpu.get_pc(), 0x1500);
+}
+
+#[test]
+fn check_jp_hl() {
+    let mut cpu = CPU::new();
+
+    cpu.set_h(0x40);
+    cpu.set_l(0x50);
+    cpu.set_pc(0x1500);
+
+    cpu.jp_hl();
+
+    assert_eq!(cpu.get_pc(), 0x4050);
+}
