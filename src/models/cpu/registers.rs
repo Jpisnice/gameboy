@@ -18,7 +18,6 @@ pub enum Register {
     L,
 }
 
-
 fn high(reg: u16) -> u8 {
     ((reg & 0xFF00) >> 8) as u8
 }
@@ -28,26 +27,26 @@ fn low(reg: u16) -> u8 {
 }
 
 impl CPU {
-    pub fn get_register(& self ,reg: Register)->u8{
+    pub fn get_register(&self, reg: Register) -> u8 {
         match reg {
             Register::A => self.get_a(),
-            Register::B =>  self.get_b(),
+            Register::B => self.get_b(),
             Register::C => self.get_c(),
-            Register::D =>self.get_d(),
+            Register::D => self.get_d(),
             Register::E => self.get_e(),
-            Register::H=> self.get_h(),
-            Register::L=>self.get_l()
+            Register::H => self.get_h(),
+            Register::L => self.get_l(),
         }
     }
-    pub fn set_register(&mut self ,reg: Register, val:u8){
+    pub fn set_register(&mut self, reg: Register, val: u8) {
         match reg {
             Register::A => self.set_a(val),
-            Register::B =>  self.set_b(val),
+            Register::B => self.set_b(val),
             Register::C => self.set_c(val),
-            Register::D =>self.set_d(val),
+            Register::D => self.set_d(val),
             Register::E => self.set_e(val),
-            Register::H=> self.set_h(val),
-            Register::L=>self.set_l(val)
+            Register::H => self.set_h(val),
+            Register::L => self.set_l(val),
         }
     }
     pub fn get_f(&self) -> u8 {

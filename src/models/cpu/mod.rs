@@ -1,5 +1,6 @@
 mod arithmetic_16bit;
 mod arithmetic_8bit;
+mod controlflow;
 mod flags;
 mod instructions;
 mod load_16bit;

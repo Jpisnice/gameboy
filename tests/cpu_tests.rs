@@ -1,4 +1,4 @@
-use gameboy::models::cpu::{CPU, Flag, RegisterPair,Register};
+use gameboy::models::cpu::{CPU, Flag, Register, RegisterPair};
 use gameboy::models::memory::MemoryBus;
 
 // --------------------------------------------------
@@ -996,4 +996,108 @@ fn test_ld_hl_r_flags_unchanged() {
     cpu.ld_hl_r(&mut mem, Register::B);
 
     assert_eq!(cpu.get_f(), flags_before);
+}
+
+#[test]
+fn test_jr_positive_offset() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1002);
+    cpu.jr_e8(0x05);
+
+    assert_eq!(cpu.get_pc(), 0x1007);
+}
+
+#[test]
+fn test_jr_negative_offset() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1002);
+    cpu.jr_e8(0xFE);
+
+    assert_eq!(cpu.get_pc(), 0x1000);
+}
+
+#[test]
+fn test_jr_negative_one() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1002);
+    cpu.jr_e8(0xFF);
+
+    assert_eq!(cpu.get_pc(), 0x1001);
+}
+
+#[test]
+fn test_jr_zero_offset() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1002);
+    cpu.jr_e8(0x00);
+
+    assert_eq!(cpu.get_pc(), 0x1002);
+}
+
+#[test]
+fn test_jr_max_positive_offset() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1002);
+    cpu.jr_e8(0x7F);
+
+    assert_eq!(cpu.get_pc(), 0x1081);
+}
+
+#[test]
+fn test_jr_max_negative_offset() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1002);
+    cpu.jr_e8(0x80);
+
+    assert_eq!(cpu.get_pc(), 0x0F82);
+}
+
+#[test]
+fn test_jr_address_overflow() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0xFFFE);
+    cpu.jr_e8(0x05);
+
+    assert_eq!(cpu.get_pc(), 0x0003);
+}
+
+#[test]
+fn test_jr_address_underflow() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x0001);
+    cpu.jr_e8(0xFE);
+
+    assert_eq!(cpu.get_pc(), 0xFFFF);
+}
+
+#[test]
+fn test_jr_nz_taken() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1002);
+    cpu.clear_flag(Flag::Zero);
+
+    cpu.jr_nz_e8(0x05);
+
+    assert_eq!(cpu.get_pc(), 0x1007);
+}
+
+#[test]
+fn test_jr_nz_not_taken() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1002);
+    cpu.set_flag(Flag::Zero);
+
+    cpu.jr_nz_e8(0x05);
+
+    assert_eq!(cpu.get_pc(), 0x1002);
 }
