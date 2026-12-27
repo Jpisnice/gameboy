@@ -46,4 +46,47 @@ impl CPU {
             self.jr_e8(d8);
         }
     }
+
+    pub fn jp_a16(&mut self,a16:u16){
+        self.set_pc(a16);
+    }
+
+    pub fn jp_nz_a16(&mut self, a16:u16) {
+        // Jump if Z = 0
+        let z = self.get_flag(Flag::Zero);
+        if(!z){
+            self.jp_a16(a16);
+        }
+    }
+    
+    pub fn jp_z_a16(&mut self, a16:u16) {
+        // Jump if Z = 1
+        let z = self.get_flag(Flag::Zero);
+        if(z){
+            self.jp_a16(a16);
+        }
+    }
+    
+    pub fn jp_nc_a16(&mut self, a16:u16) {
+        // Jump if C = 0
+        let c = self.get_flag(Flag::Carry);
+        if(!c){
+            self.jp_a16(a16);
+        }
+    }
+    
+    pub fn jp_c_a16(&mut self, a16:u16) {
+        // Jump if C = 1
+        let c = self.get_flag(Flag::Carry);
+        if(c){
+            self.jp_a16(a16);
+        }
+    }
+
+    pub fn jp_hl(&mut self) {
+        let h = (self.get_h() as u16) << 8;
+        let l = self.get_l() as u16;
+        let hl = h | l;
+        self.set_pc(hl);
+    }
 }

@@ -1101,3 +1101,13 @@ fn test_jr_nz_not_taken() {
 
     assert_eq!(cpu.get_pc(), 0x1002);
 }
+
+#[test]
+fn check_jp_a16() {
+    let mut cpu = CPU::new();
+
+    cpu.set_pc(0x1500);
+    cpu.jp_a16(0x4000);
+
+    assert_eq!(cpu.get_pc(), 0x4000);
+}
