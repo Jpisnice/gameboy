@@ -20,6 +20,8 @@ pub struct CPU {
     f: u8,
     sp: u16,
     pc: u16,
+
+    total_cycles: u64,
 }
 impl CPU {
     pub fn new() -> Self {
@@ -31,6 +33,8 @@ impl CPU {
             f: 0x00,
             pc: 0x0000,
             sp: 0x0000,
+
+            total_cycles: 0,
         }
     }
 }

@@ -151,14 +151,13 @@ impl CPU {
     }
 
     pub fn pop_u16(&mut self, mem: &MemoryBus) -> u16 {
-        
         let l = mem.read_byte(self.get_sp());
         self.set_sp(self.get_sp().wrapping_add(1));
 
         let h = mem.read_byte(self.get_sp());
         self.set_sp(self.get_sp().wrapping_add(1));
 
-        let hl = ((h as u16)<<8)|l as u16;
+        let hl = ((h as u16) << 8) | l as u16;
         hl
     }
 }

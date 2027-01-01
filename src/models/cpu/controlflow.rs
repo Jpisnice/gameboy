@@ -1,8 +1,6 @@
-use std::arch::x86_64::_SIDD_LEAST_SIGNIFICANT;
-
 use crate::models::memory::MemoryBus;
 
-use super::{CPU, Flag, Register};
+use super::{CPU, Flag};
 
 impl CPU {
     //Do nothing
@@ -20,67 +18,67 @@ impl CPU {
     pub fn jr_nz_e8(&mut self, d8: u8) {
         // Jump if Z = 0
         let z = self.get_flag(Flag::Zero);
-        if(!z){
+        if (!z) {
             self.jr_e8(d8);
         }
     }
-    
+
     pub fn jr_z_e8(&mut self, d8: u8) {
         // Jump if Z = 1
         let z = self.get_flag(Flag::Zero);
-        if(z){
+        if (z) {
             self.jr_e8(d8);
         }
     }
-    
+
     pub fn jr_nc_e8(&mut self, d8: u8) {
         // Jump if C = 0
         let c = self.get_flag(Flag::Carry);
-        if(!c){
+        if (!c) {
             self.jr_e8(d8);
         }
     }
-    
+
     pub fn jr_c_e8(&mut self, d8: u8) {
         // Jump if C = 1
         let c = self.get_flag(Flag::Carry);
-        if(c){
+        if (c) {
             self.jr_e8(d8);
         }
     }
 
-    pub fn jp_a16(&mut self,a16:u16){
+    pub fn jp_a16(&mut self, a16: u16) {
         self.set_pc(a16);
     }
 
-    pub fn jp_nz_a16(&mut self, a16:u16) {
+    pub fn jp_nz_a16(&mut self, a16: u16) {
         // Jump if Z = 0
         let z = self.get_flag(Flag::Zero);
-        if(!z){
+        if (!z) {
             self.jp_a16(a16);
         }
     }
-    
-    pub fn jp_z_a16(&mut self, a16:u16) {
+
+    pub fn jp_z_a16(&mut self, a16: u16) {
         // Jump if Z = 1
         let z = self.get_flag(Flag::Zero);
-        if(z){
+        if (z) {
             self.jp_a16(a16);
         }
     }
-    
-    pub fn jp_nc_a16(&mut self, a16:u16) {
+
+    pub fn jp_nc_a16(&mut self, a16: u16) {
         // Jump if C = 0
         let c = self.get_flag(Flag::Carry);
-        if(!c){
+        if (!c) {
             self.jp_a16(a16);
         }
     }
-    
-    pub fn jp_c_a16(&mut self, a16:u16) {
+
+    pub fn jp_c_a16(&mut self, a16: u16) {
         // Jump if C = 1
         let c = self.get_flag(Flag::Carry);
-        if(c){
+        if (c) {
             self.jp_a16(a16);
         }
     }
@@ -102,41 +100,38 @@ impl CPU {
     pub fn call_nz_a16(&mut self, mem: &mut MemoryBus, a16: u16) {
         // Jump if Z = 0
         let z = self.get_flag(Flag::Zero);
-        if(!z){
-            self.call_a16(mem,a16);
+        if (!z) {
+            self.call_a16(mem, a16);
         }
-
     }
-    
+
     pub fn call_z_a16(&mut self, mem: &mut MemoryBus, a16: u16) {
         // Jump if Z = 1
         //
-            let z = self.get_flag(Flag::Zero);
-            if(z){
-                self.call_a16(mem,a16);
-            }
-
+        let z = self.get_flag(Flag::Zero);
+        if (z) {
+            self.call_a16(mem, a16);
+        }
     }
-    
+
     pub fn call_nc_a16(&mut self, mem: &mut MemoryBus, a16: u16) {
         // Jump if C = 0
-   
-        let c = self.get_flag(Flag::Carry);
-        if(!c){
-            self.call_a16(mem,a16);
-        }
 
+        let c = self.get_flag(Flag::Carry);
+        if (!c) {
+            self.call_a16(mem, a16);
+        }
     }
-    
+
     pub fn call_c_a16(&mut self, mem: &mut MemoryBus, a16: u16) {
         // Jump if C = 1\
 
         let c = self.get_flag(Flag::Carry);
-        if(c){
-            self.call_a16(mem,a16);
+        if (c) {
+            self.call_a16(mem, a16);
         }
     }
-    
+
     pub fn ret(&mut self, mem: &MemoryBus) {
         let ret = self.pop_u16(mem);
         self.set_pc(ret);
@@ -145,37 +140,34 @@ impl CPU {
     pub fn ret_nz(&mut self, mem: &mut MemoryBus) {
         // Jump if Z = 0
         let z = self.get_flag(Flag::Zero);
-        if(!z){
+        if (!z) {
             self.ret(mem);
         }
-
     }
-    
+
     pub fn ret_z(&mut self, mem: &mut MemoryBus) {
         // Jump if Z = 1
         //
-            let z = self.get_flag(Flag::Zero);
-            if(z){
-                self.ret(mem);
-            }
-
-    }
-    
-    pub fn ret_nc(&mut self, mem: &mut MemoryBus) {
-        // Jump if C = 0
-   
-        let c = self.get_flag(Flag::Carry);
-        if(!c){
+        let z = self.get_flag(Flag::Zero);
+        if (z) {
             self.ret(mem);
         }
-
     }
-    
+
+    pub fn ret_nc(&mut self, mem: &mut MemoryBus) {
+        // Jump if C = 0
+
+        let c = self.get_flag(Flag::Carry);
+        if (!c) {
+            self.ret(mem);
+        }
+    }
+
     pub fn ret_c(&mut self, mem: &mut MemoryBus) {
         // Jump if C = 1\
 
         let c = self.get_flag(Flag::Carry);
-        if(c){
+        if (c) {
             self.ret(mem);
         }
     }

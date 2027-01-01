@@ -28,6 +28,9 @@ impl CPU {
         self.set_l((res & 0x00FF) as u8);
     }
 
+    pub fn inc_pc(&mut self){
+        self.set_pc(self.get_pc().wrapping_add(1));
+    }
     /// 16 bit increment for register pairs BC,DE,HL & SP
     pub fn inc_rr(&mut self, rr: RegisterPair) {
         let h: u8;

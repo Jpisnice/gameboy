@@ -27,6 +27,15 @@ fn low(reg: u16) -> u8 {
 }
 
 impl CPU {
+
+    pub fn get_total_cycles(&self)->u64{
+        self.total_cycles
+    }
+
+    pub fn set_total_cycles(&mut self,val:u64){
+        print!("Bruv y would you use this ( set_total_cycles() )");
+        self.total_cycles = val
+    }
     pub fn get_register(&self, reg: Register) -> u8 {
         match reg {
             Register::A => self.get_a(),

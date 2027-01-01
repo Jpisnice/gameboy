@@ -1234,3 +1234,110 @@ fn check_call_ret() {
     assert_eq!(cpu.get_pc(), 0x1503);
     assert_eq!(cpu.get_sp(), 0xFFFE);
 }
+
+#[test]
+fn check_step_nop() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    mem.write_byte(0x0100, 0x00);
+    cpu.set_pc(0x0100);
+    cpu.set_a(0x42);
+
+    assert_eq!(cpu.step(&mut mem), 4);
+    assert_eq!(cpu.get_pc(), 0x0101);
+    assert_eq!(cpu.get_a(), 0x42);
+}
+
+#[test]
+fn check_step_ld_a_d8() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    mem.write_byte(0x0100, 0x3E);
+    mem.write_byte(0x0101, 0x42);
+    cpu.set_pc(0x0100);
+
+    assert_eq!(cpu.step(&mut mem), 8);
+    assert_eq!(cpu.get_a(), 0x42);
+    assert_eq!(cpu.get_pc(), 0x0102);
+}
+
+#[test]
+fn check_step_ld_b_d8() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    mem.write_byte(0x0100, 0x06);
+    mem.write_byte(0x0101, 0x25);
+    cpu.set_pc(0x0100);
+
+    assert_eq!(cpu.step(&mut mem), 8);
+    assert_eq!(cpu.get_b(), 0x25);
+    assert_eq!(cpu.get_pc(), 0x0102);
+}
+
+#[test]
+fn check_step_add_b() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_a(0xFF);
+    cpu.set_b(0x01);
+    cpu.set_pc(0x0100);
+    mem.write_byte(0x0100, 0x80);
+
+    assert_eq!(cpu.step(&mut mem), 4);
+    assert_eq!(cpu.get_a(), 0x00);
+    assert_eq!(cpu.get_pc(), 0x0101);
+
+    assert!(cpu.get_flag(Flag::Zero));
+    assert!(cpu.get_flag(Flag::HalfCarry));
+    assert!(cpu.get_flag(Flag::Carry));
+    assert!(!cpu.get_flag(Flag::Negative));
+}
+
+#[test]
+fn check_step_sub_b() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    cpu.set_a(0x10);
+    cpu.set_b(0x01);
+    cpu.set_pc(0x0100);
+    mem.write_byte(0x0100, 0x90);
+
+    assert_eq!(cpu.step(&mut mem), 4);
+    assert_eq!(cpu.get_a(), 0x0F);
+    assert_eq!(cpu.get_pc(), 0x0101);
+
+    assert!(!cpu.get_flag(Flag::Zero));
+    assert!(cpu.get_flag(Flag::HalfCarry));
+    assert!(!cpu.get_flag(Flag::Carry));
+    assert!(cpu.get_flag(Flag::Negative));
+}
+
+#[test]
+fn check_step_program() {
+    let mut cpu = CPU::new();
+    let mut mem = MemoryBus::new();
+
+    let program = [0x3E, 0x05, 0x06, 0x03, 0x80, 0x00];
+
+    for (i, byte) in program.iter().enumerate() {
+        mem.write_byte(0x0100 + i as u16, *byte);
+    }
+
+    cpu.set_pc(0x0100);
+
+    assert_eq!(cpu.step(&mut mem), 8);
+    assert_eq!(cpu.step(&mut mem), 8);
+    assert_eq!(cpu.step(&mut mem), 4);
+    assert_eq!(cpu.step(&mut mem), 4);
+
+    assert_eq!(cpu.get_a(), 0x08);
+    assert_eq!(cpu.get_b(), 0x03);
+    assert_eq!(cpu.get_pc(), 0x0106);
+
+    assert_eq!(cpu.get_total_cycles(), 24);
+}
